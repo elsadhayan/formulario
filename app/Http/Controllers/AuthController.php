@@ -1,7 +1,7 @@
 <?php
 
 namespace App\Http\Controllers;
-
+use Illuminate\Support\Facades\DB;
 use App\Models\Usuario;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
@@ -50,4 +50,30 @@ class AuthController extends Controller
             'id'           => $usuario->id
         ], 200);
     }
+
+public function actualizarPerfil(Request $request, $id)
+{
+    $request->validate([
+        'curp' => 'required|string|max:18|unique:usuario,curp,' . $id,
+        'contrasena' => 'nullable|string|min:6'
+    ]);
+
+    $usuario = DB::table('usuario')->where('id', $id)->first();
+
+    if (!$usuario) {
+        return response()->json(['error' => 'Usuario no encontrado'], 404);
+    }
+
+    // Actualización
+    $data = ['curp' => $request->curp];
+
+    if (!empty($request->contrasena)) {
+        $data['contrasena'] = Hash::make($request->contrasena);
+    }
+
+    DB::table('usuario')->where('id', $id)->update($data);
+
+    return response()->json(['mensaje' => 'Perfil actualizado correctamente']);
+}
+
 }

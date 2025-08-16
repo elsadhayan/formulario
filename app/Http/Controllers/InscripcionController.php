@@ -103,5 +103,47 @@ DatosMedicos::create([
         ], 500);
     }
 }
+public function listarPendientes()
+{
+    $inscripciones = DB::table('inscripcion_reinscripcion')
+        ->join('alumno', 'inscripcion_reinscripcion.alumno_id', '=', 'alumno.id')
+        ->join('talleres', 'inscripcion_reinscripcion.taller_id', '=', 'talleres.id')
+        ->where('inscripcion_reinscripcion.estado', 'pendiente')
+        ->select(
+            'inscripcion_reinscripcion.id',
+            'alumno.nombres',
+            'alumno.apellido_paterno',
+            'alumno.apellido_materno',
+            'talleres.nombre_taller',
+            'inscripcion_reinscripcion.fecha_inscripcion',
+            'inscripcion_reinscripcion.alumno_id',
+            'inscripcion_reinscripcion.estado'
+        )
+        ->get();
+
+    return response()->json($inscripciones);
+}
+
+
+public function aceptarInscripcion($id)
+{
+    DB::table('inscripcion_reinscripcion')
+        ->where('id', $id)
+        ->update(['estado' => 'aceptada']);
+
+    return response()->json(['mensaje' => 'Inscripción aceptada']);
+}
+
+
+public function rechazarInscripcion($id)
+{
+    DB::table('inscripcion_reinscripcion')->where('id', $id)->delete();
+
+    return response()->json(['mensaje' => 'Inscripción rechazada y eliminada']);
+}
+
+
+
+
 
 }
